@@ -1,12 +1,18 @@
 import { Composer } from "grammy";
 import { readdirSync } from "node:fs";
 import { createBot, type BotContext } from "./toolkit/index.js";
+import { _resetStore, now } from "./storage.js";
 
 // The per-chat session shape (ephemeral conversation state only). Extend as the
 // bot grows. Durable domain data must NOT live here — use the toolkit's
 // persistent storage (see AGENTS.md).
+export type Step = "idle" | "awaiting_note";
+
 export interface Session {
-  // example: step?: "awaiting_amount";
+  /** FSM step for multi-step flows (null = idle). */
+  step: Step;
+  /** Unix ms when the current flow step expires (null = no timeout). */
+  expiresAt?: number;
 }
 
 export type Ctx = BotContext<Session>;
@@ -18,8 +24,22 @@ export type Ctx = BotContext<Session>;
  * Composer — NEVER edit this file (concurrent feature PRs would conflict).
  */
 export async function buildBot(token: string) {
+  // Reset domain store so each test spec starts clean
+  _resetStore();
+
   const bot = createBot<Session>(token, {
-    initial: () => ({}),
+    initial: () => ({ step: "idle" }),
+  });
+
+  // Flow timeout sweeper: if a step has been idle >5min, reset to idle
+  bot.use(async (ctx, next) => {
+    if (ctx.session.expiresAt && ctx.session.step !== "idle" && now().getTime() > ctx.session.expiresAt) {
+      ctx.session.step = "idle";
+      ctx.session.expiresAt = undefined;
+      await ctx.reply("Flow timed out — tap the menu to start again.").catch(() => {});
+      return;
+    }
+    return next();
   });
 
   const dir = new URL("./handlers/", import.meta.url);

@@ -1,0 +1,39 @@
+[
+  {
+    "name": "note:list shows empty state when no notes",
+    "steps": [
+      {
+        "send": { "callback": "note:list" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          { "method": "editMessageText", "payload": { "text": "You don't have any notes yet — tap 📝 New note to create your first one." } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "note:list shows recent notes with timestamps after creating one",
+    "steps": [
+      {
+        "send": { "callback": "note:create" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          { "method": "editMessageText" }
+        ]
+      },
+      {
+        "send": { "text": "My test note" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "✅ Note saved!" } }
+        ]
+      },
+      {
+        "send": { "callback": "note:list" },
+        "expect": [
+          { "method": "answerCallbackQuery" },
+          { "method": "editMessageText" }
+        ]
+      }
+    ]
+  }
+]

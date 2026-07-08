@@ -1,0 +1,174 @@
+[
+  {
+    "name": "note:create shows the prompt",
+    "steps": [
+      {
+        "send": {
+          "callback": "note:create"
+        },
+        "expect": [
+          {
+            "method": "answerCallbackQuery"
+          },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "✏️ What's your note? Send it as a text message.\n\n_(up to 1000 characters, or send /cancel to stop)_"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "note:cancel aborts the flow",
+    "steps": [
+      {
+        "send": {
+          "callback": "note:cancel"
+        },
+        "expect": [
+          {
+            "method": "answerCallbackQuery"
+          },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Cancelled. Nothing was saved."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "full note creation flow",
+    "steps": [
+      {
+        "send": {
+          "callback": "note:create"
+        },
+        "expect": [
+          {
+            "method": "answerCallbackQuery"
+          },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "✏️ What's your note? Send it as a text message.\n\n_(up to 1000 characters, or send /cancel to stop)_"
+            }
+          }
+        ]
+      },
+      {
+        "send": {
+          "text": "Hello from the test user!"
+        },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "✅ Note saved!"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty text in note creation shows warning",
+    "steps": [
+      {
+        "send": {
+          "callback": "note:create"
+        },
+        "expect": [
+          {
+            "method": "answerCallbackQuery"
+          },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "✏️ What's your note? Send it as a text message.\n\n_(up to 1000 characters, or send /cancel to stop)_"
+            }
+          }
+        ]
+      },
+      {
+        "send": {
+          "text": "   "
+        },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Your note was empty — try sending it again with some text."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "character limit enforcement (1000)",
+    "steps": [
+      {
+        "send": {
+          "callback": "note:create"
+        },
+        "expect": [
+          {
+            "method": "answerCallbackQuery"
+          },
+          {
+            "method": "editMessageText"
+          }
+        ]
+      },
+      {
+        "send": {
+          "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "That note is 1001 characters — it can only be up to 1000. Send a shorter version or /cancel to stop."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "note creation with valid text works end-to-end",
+    "steps": [
+      {
+        "send": {
+          "callback": "note:create"
+        },
+        "expect": [
+          {
+            "method": "answerCallbackQuery"
+          },
+          {
+            "method": "editMessageText"
+          }
+        ]
+      },
+      {
+        "send": {
+          "text": "My note text"
+        },
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "✅ Note saved!"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
